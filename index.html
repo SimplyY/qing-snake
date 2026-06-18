@@ -28,6 +28,13 @@
     .overlay p { margin:0 0 18px; color:var(--dim); line-height:1.6; }
     button { border:0; border-radius:0; padding:14px 22px; background:var(--lime); color:#0a110d; font:700 14px "Courier New", monospace; text-transform:uppercase; box-shadow:4px 4px 0 #4f6a22; cursor:pointer; }
     button:active { transform:translate(3px, 3px); box-shadow:1px 1px 0 #4f6a22; }
+    .controls { display:grid; grid-template-columns:repeat(3, 58px); grid-template-rows:repeat(2, 52px); justify-content:center; gap:8px; margin:16px 0 4px; }
+    .dir { padding:0; border:1px solid #66806d; background:#1c3024; color:var(--lime); font-size:25px; box-shadow:3px 3px 0 #060b08; touch-action:manipulation; }
+    .dir:active { background:var(--lime); color:#0a110d; }
+    .up { grid-column:2; }
+    .left { grid-column:1; grid-row:2; }
+    .down { grid-column:2; grid-row:2; }
+    .right { grid-column:3; grid-row:2; }
     footer { display:flex; justify-content:space-between; gap:12px; margin-top:18px; color:var(--dim); font-size:11px; line-height:1.5; }
     #pause { padding:8px 12px; background:transparent; color:var(--dim); border:1px solid #496051; box-shadow:none; }
     @media (max-height:700px) { body { place-items:start center; } h1 { font-size:30px; } footer { margin-top:12px; } }
@@ -42,10 +49,16 @@
     <div class="frame">
       <canvas id="game" width="400" height="400" aria-label="贪吃蛇游戏区域"></canvas>
       <div class="overlay" id="overlay">
-        <div><p id="message">滑动屏幕<br>或使用方向键</p><button id="start">开始游戏</button></div>
+        <div><p id="message">点击下方方向键<br>也可以滑动屏幕</p><button id="start">开始游戏</button></div>
       </div>
     </div>
-    <footer><span>吃掉红果 · 别撞墙<br>支持手机滑动操作</span><button id="pause" aria-label="暂停游戏">暂停</button></footer>
+    <div class="controls" aria-label="方向控制">
+      <button class="dir up" data-dir="0,-1" aria-label="向上">↑</button>
+      <button class="dir left" data-dir="-1,0" aria-label="向左">←</button>
+      <button class="dir down" data-dir="0,1" aria-label="向下">↓</button>
+      <button class="dir right" data-dir="1,0" aria-label="向右">→</button>
+    </div>
+    <footer><span>点方向键或滑动<br>吃红果 · 别撞墙</span><button id="pause" aria-label="暂停游戏">暂停</button></footer>
   </main>
   <script>
     const canvas = document.querySelector('#game'), ctx = canvas.getContext('2d');
@@ -97,6 +110,7 @@
     let touch;
     canvas.addEventListener('pointerdown', e => touch = {x:e.clientX,y:e.clientY});
     canvas.addEventListener('pointerup', e => { if (!touch) return; const x=e.clientX-touch.x, y=e.clientY-touch.y; if (Math.max(Math.abs(x),Math.abs(y)) > 18) Math.abs(x)>Math.abs(y) ? turn(Math.sign(x),0) : turn(0,Math.sign(y)); touch=null; });
+    document.querySelectorAll('[data-dir]').forEach(button => button.addEventListener('pointerdown', e => { e.preventDefault(); turn(...button.dataset.dir.split(',').map(Number)); }));
     document.querySelector('#start').onclick = start;
     document.querySelector('#pause').onclick = () => { if (!running) return; paused = !paused; clearInterval(timer); if (!paused) timer = setInterval(tick,115); document.querySelector('#pause').textContent = paused ? '继续' : '暂停'; };
     // ponytail: tiny invariant check; a test framework would be larger than the game logic it protects.
